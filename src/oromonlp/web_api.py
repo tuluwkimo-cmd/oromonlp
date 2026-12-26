@@ -4,14 +4,18 @@ from __future__ import annotations
 import json
 
 from .analytics import analyze, compare
+from .context import BigramModel, ContextChecker
 from .langid import CharNgramNB
 from .preprocessing import RULES, find_issues, normalize
+from .preprocessing import clean as clean_text
 from .spelling import LengthChecker
 from .tokenization import sentences, tokenize
+from .translation import check_translation
 
 MAX_CHARS = 100_000
-_checker: LengthChecker | None = None
+_checker: ContextChecker | None = None
 _langid: CharNgramNB | None = None
+_english: set = set()
 
 
 def _dump(value) -> str:
@@ -26,10 +30,13 @@ def _check(text: str) -> str:
     return text
 
 
-def load_models(lexicon_json: str, langid_json: str) -> None:
+def load_models(lexicon_json: str, langid_json: str, context_json: str) -> None:
     global _checker, _langid
-    # Thresholds chosen on the development split (experiments/results/spelling.json).
-    _checker = LengthChecker(json.loads(lexicon_json), max_rare=5, min_count=2, ratio=1)
+    # Settings were chosen on the development split (experiments/results/context.json).
+    lexicon, context = json.loads(lexicon_json), json.loads(context_json)
+    frequency = LengthChecker(lexicon, max_rare=5, min_count=2, ratio=1)
+    model = BigramModel({**lexicon, **context["markers"]}, context["bigrams"], context["mu"])
+    _checker = ContextChecker(frequency, model, margin=context["margin"], use_frequency_rule=False)
     _langid = CharNgramNB.from_dict(json.loads(langid_json))
 
 
@@ -78,3 +85,23 @@ def identify(text: str) -> str:
     if _langid is None:
         raise ValueError("The language model is still loading.")
     return _dump(_langid.probabilities(_check(text)))
+
+
+def load_english(english_json: str) -> None:
+    global _english
+    _english = set(json.loads(english_json))
+
+
+def translation(source: str, target: str) -> str:
+    if _checker is None or _langid is None:
+        raise ValueError("The word lists are still loading.")
+    source, target = _check(source), _check(target)
+    findings = check_translation(source, target, oromo_words=set(_checker.frequency.counts), english_words=_english)
+    language = _langid.predict(target)
+    if language != "om":
+        findings.insert(0, {"kind": "Translation does not look like Afaan Oromoo", "detail": language})
+    likely = [(f.word, f.alternatives[0][0]) for _, _, f in _checker.check_text(clean_text(target))
+              if f.status == "likely_error"]
+    if likely:
+        findings.append({"kind": "Check letter length", "detail": ", ".join(f"{a} → {b}?" for a, b in likely)})
+    return _dump({"findings": findings})

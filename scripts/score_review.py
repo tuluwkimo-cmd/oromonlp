@@ -5,7 +5,7 @@ from collections import Counter
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SHEETS = {"tokenization_review.csv": "ok", "spelling_review.csv": "error"}
+SHEETS = {"tokenization_review.csv": "ok", "spelling_review.csv": "error", "practice_words_review.csv": "ok"}
 result = {}
 for name, positive in SHEETS.items():
     with (ROOT / "data/validation" / name).open(encoding="utf-8-sig", newline="") as handle:

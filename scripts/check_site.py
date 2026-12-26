@@ -36,8 +36,8 @@ def main(url=None, shots=None):
             page.on("console", lambda m: m.type == "error" and errors.append(m.text))
             page.goto(url)
             page.wait_for_function("document.querySelector('#status').textContent.startsWith('Ready')", timeout=120000)
-            for view in ("home", "process", "tokenize", "analyze", "spelling", "language", "dataset",
-                         "experiments", "research", "docs", "about"):
+            for view in ("home", "process", "tokenize", "analyze", "spelling", "practice", "translation", "language",
+                         "dataset", "experiments", "research", "docs", "about"):
                 page.goto(url + "#" + view)
                 page.wait_for_timeout(250)
                 if page.locator("[data-demo]").count():
@@ -51,6 +51,13 @@ def main(url=None, shots=None):
                         errors.append(f"{view}: no message for empty input")
                     page.click("[data-demo]")
                     page.wait_for_selector("#out .card")
+                if view == "practice":
+                    page.wait_for_selector("[data-choice]")
+                    page.locator("[data-choice]").first.click()
+                    page.wait_for_selector("[data-next]")
+                    if "Score:" not in page.locator("#score").inner_text():
+                        errors.append("practice: no score")
+                    page.click("[data-next]")
                 wide = page.evaluate("document.documentElement.scrollWidth - window.innerWidth")
                 if wide > 1:
                     errors.append(f"{view} ({name}) scrolls sideways by {wide}px")

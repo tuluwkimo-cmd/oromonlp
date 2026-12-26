@@ -1,6 +1,6 @@
 "use strict";
 const PAGES = [["home","Home"],["process","Process"],["tokenize","Tokenizer"],["analyze","Analyzer"],
-  ["spelling","Spelling"],["language","Language ID"],["dataset","Dataset"],["experiments","Experiments"],
+  ["spelling","Spelling"],["practice","Practice"],["translation","Translation check"],["language","Language ID"],["dataset","Dataset"],["experiments","Experiments"],
   ["research","Research"],["docs","Docs"],["about","About"]];
 const REPO = "https://github.com/tuluwkimo-cmd/oromonlp";
 const $ = (s, el = document) => el.querySelector(s);
@@ -27,16 +27,17 @@ async function boot() {
   try {
     const py = await loadPyodide();
     py.FS.mkdirTree("/lib/oromonlp");
-    for (const f of ["__init__","preprocessing","tokenization","analytics","spelling","langid","dataset","evaluation","web_api","cli"]) {
+    for (const f of ["__init__","preprocessing","tokenization","analytics","spelling","context","practice","translation","langid","dataset","evaluation","web_api","cli"]) {
       const r = await fetch(`py/oromonlp/${f}.py`);
       if (!r.ok) throw new Error("missing " + f);
       py.FS.writeFile(`/lib/oromonlp/${f}.py`, await r.text());
     }
     py.runPython("import sys; sys.path.insert(0, '/lib')");
     api = py.pyimport("oromonlp.web_api");
-    const [lexicon, langid] = await Promise.all(
-      ["data/lexicon.json","data/langid.json"].map(p => fetch(p).then(r => r.text())));
-    api.load_models(lexicon, langid);
+    const [lexicon, langid, context] = await Promise.all(
+      ["data/lexicon.json","data/langid.json","data/context.json"].map(p => fetch(p).then(r => r.text())));
+    api.load_models(lexicon, langid, context);
+    api.load_english(await fetch("data/english.json").then(r => r.text()));
     $("#status").textContent = "Ready · your text stays in this browser";
     document.querySelectorAll("button[data-run]").forEach(b => b.disabled = false);
   } catch (e) {
@@ -110,13 +111,13 @@ const VIEWS = {
       `<div class="grid">${corpus ? stat(corpus.report.records.toLocaleString(), "licensed articles in the corpus") +
         stat(corpus.report.words.toLocaleString(), "words collected") : ""}
       ${t ? stat(t.words_with_hudhaa_percent + "%", "of words carry hudhaa ( ' ), which a naive \\w+ tokenizer splits") : ""}
-      ${s ? stat(s.percent_of_injected_errors_that_are_attested_words + "%", "of injected length mistakes produce another attested word") : ""}</div>
+      ${results.context ? stat((100 * results.context.systems.context.real_word_errors.detection_recall).toFixed(0) + "%", "of length mistakes that form another word are caught by reading the neighbouring words") : ""}</div>
       <div class="card"><h2>Why long and double letters</h2>
       <p>In Qubee, a long vowel or a doubled consonant can change the meaning: <b lang="om">lafa</b> (earth) and
       <b lang="om">laafaa</b> (soft). A spell checker that treats these as small typos can push a writer to the wrong word.
-      OromoNLP's checker compares only words that differ in letter length, and it says when two forms both exist.</p>
+      OromoNLP's checker compares only words that differ in letter length, and uses the neighbouring words to choose.</p>
       <div class="row"><a href="#spelling"><button>Try the spelling helper</button></a>
-      <a href="#experiments"><button class="quiet">See the measured results</button></a></div></div>`;
+      <a href="#practice"><button>Practise with real sentences</button></a> <a href="#experiments"><button class="quiet">See the measured results</button></a></div></div>`;
     main.onclick = null;
   },
   process(main) {
@@ -170,9 +171,9 @@ const VIEWS = {
   },
   spelling(main) {
     main.innerHTML = head("Long vowel and double consonant helper", "Sagalee dheeraa fi jabaa sakatta\u2019uu",
-      "Red: a rare form whose longer or shorter twin is much more common. Yellow: two attested forms, so check the meaning. Select a word to see why.") +
-      `<p class="note">These are suggestions from word frequencies in Wikipedia, not grammar rules. Speaker review is in progress.
-      The checker does not read context and does not find other kinds of mistake.</p>` +
+      "Red: a longer or shorter form of this word fits its neighbours much better. Yellow (optional): other forms exist. Select a word to see why.") +
+      `<p class="note">These are suggestions from word pairs in Wikipedia, not grammar rules, and speaker review is in progress.
+      The checker looks only at long vowels and doubled consonants, using one word on each side.</p>` +
       inputBox("in-sp", opt("twins", "Also highlight words that have a longer or shorter twin")) +
       `<p>The example text contains one deliberate mistake: <b>barnota</b> for <b>barnoota</b>.</p><div id="out"></div>`;
     tool(main, "in-sp", (text, out) => {
@@ -193,6 +194,65 @@ const VIEWS = {
       const report = flagged.map(s => `${s.text} -> ${s.alternatives[0][0]}`).join("\n") || "No likely mistakes found.";
       return {copy: report, file: report, name: "oromonlp-spelling.txt"};
     });
+  },
+  async practice(main) {
+    main.innerHTML = head("Practice: long and double letters", "Shaakala sagalee dheeraa fi jabaa",
+      "Choose the form that completes a real sentence.") +
+      `<p class="note">The answer is what the Wikipedia writer used. It has not been checked by a teacher, so question it.</p>
+      <div class="row"><label class="opt">Practise <select id="kind"><option value="inside">inside the word (adda / aadaa)</option>
+      <option value="ending">the last vowel (grammar endings)</option></select></label><span id="score"></span></div><div id="out" aria-live="polite"></div>`;
+    let all;
+    try { all = await getJSON("data/practice.json"); } catch (e) { $("#out").textContent = e.message; return; }
+    if (location.hash !== "#practice") return;
+    let right = 0, asked = 0, order = [], current = null;
+    const next = () => {
+      const kind = $("#kind").value;
+      if (!order.length) order = all.filter(q => q.kind === kind).sort(() => Math.random() - 0.5);
+      current = order.pop();
+      $("#out").innerHTML = `<div class="card"><p lang="om" style="font-size:1.15rem">${esc(current.before)}<b> _____ </b>${esc(current.after)}</p>
+        <div class="row">${current.options.map(o => `<button class="quiet" data-choice="${esc(o)}">${esc(o)}</button>`).join("")}</div>
+        <p id="feedback"></p></div>`;
+    };
+    $("#kind").onchange = () => { order = []; next(); };
+    main.onclick = ev => {
+      const b = ev.target.closest("button");
+      if (!b) return;
+      if (b.hasAttribute("data-next")) return next();
+      if (!b.dataset.choice) return;
+      const good = b.dataset.choice === current.answer;
+      asked++; right += good;
+      $("#score").textContent = `Score: ${right} of ${asked}`;
+      document.querySelectorAll("[data-choice]").forEach(x => x.disabled = true);
+      $("#feedback").innerHTML = `${good ? "✔ Same as the writer." : "✘ The writer used <b>" + esc(current.answer) + "</b>."}
+        Source: <a href="${current.url}">${esc(current.title)}</a> (CC BY-SA 4.0) <button data-next>Next</button>`;
+    };
+    next();
+  },
+  translation(main) {
+    main.innerHTML = head("Translation check", "Hiikkaa sakatta\u2019uu",
+      "Paste English text and a machine translation into Afaan Oromoo. The check lists surface problems to look at.") +
+      `<p class="note">It cannot judge meaning. No findings does not mean the translation is right.</p>
+      <label for="src"><b>English text</b></label><textarea id="src" style="min-height:90px">${esc(typed.src || "")}</textarea>
+      <label for="tgt"><b>Afaan Oromoo translation</b></label><textarea id="tgt" style="min-height:90px">${esc(typed.tgt || "")}</textarea>
+      <div class="row"><button data-run ${api ? "" : "disabled"}>Run</button><button class="quiet" data-demo>Example text</button>
+      <button class="quiet" data-clear>Clear</button></div><p class="error" id="err" role="alert"></p><div id="out"></div>`;
+    main.onclick = ev => {
+      const b = ev.target.closest("button");
+      if (!b) return;
+      if (b.hasAttribute("data-demo")) {
+        $("#src").value = "The school opened in 1995 and now teaches 800 students.";
+        $("#tgt").value = "Manni barumsaa kun bara 1995 baname, amma students 80 barsiisa barsiisa barsiisa.";
+      }
+      if (b.hasAttribute("data-clear")) { $("#src").value = ""; $("#tgt").value = ""; $("#out").innerHTML = ""; }
+      typed.src = $("#src").value; typed.tgt = $("#tgt").value; $("#err").textContent = "";
+      if (!(b.hasAttribute("data-run") || b.hasAttribute("data-demo")) || !api) return;
+      try {
+        const r = call("translation", typed.src, typed.tgt);
+        $("#out").innerHTML = `<div class="card">${r.findings.length ?
+          table(["Problem found","Detail"], r.findings.map(f => [esc(f.kind), esc(f.detail)])) :
+          "<p>No surface problems found. Read it carefully anyway.</p>"}</div>`;
+      } catch (e) { $("#out").innerHTML = ""; $("#err").textContent = e.message; }
+    };
   },
   language(main) {
     main.innerHTML = head("Language identification", "Afaan adda baasuu",
@@ -230,6 +290,24 @@ const VIEWS = {
   experiments(main) {
     const {spelling: s, tokenization: t, langid: l, topic: p, human_review: h} = results;
     let html = head("Experiments", "Yaaliiwwan", "Every number on this page is read from the result files written by the experiment scripts.");
+    const c = results.context;
+    if (c) {
+      const names = {frequency: "Word counts only", context: "Neighbouring words (used in this demo)", combined: "Both rules"};
+      html += `<div class="card"><h2>Main result: reading the neighbouring words</h2><p>${c.cases.toLocaleString()} synthetic errors in held-out articles.</p>` +
+        table(["System","Errors detected","False alarms","Right word suggested","Errors that form another word"],
+          Object.entries(c.systems).map(([k, v]) => [names[k], pct(v.all.detection_recall), pct(v.all.false_alarm_rate),
+            pct(v.all.correct_suggestion_rate), pct(v.real_word_errors.detection_recall)])) +
+        `<p>Neighbouring words against word counts, 95% interval of the difference: detection
+          ${c.primary_minus_frequency_95ci.detection_recall.map(pct).join(" to ")}, false alarms
+          ${c.primary_minus_frequency_95ci.false_alarm_rate.map(pct).join(" to ")}.</p><h3>By kind of error (share detected)</h3>` +
+        table(["Error","Cases","Word counts","Neighbouring words"], Object.entries(c.by_error_type).filter(([, v]) => v.cases >= 30)
+          .map(([k, v]) => [k, v.cases, pct(v.frequency), pct(v.context)])) +
+        `<h3>News text the model never saw</h3>` + table(["System","Errors detected","False alarms"],
+          ["frequency","context"].map(k => [names[k], pct(c.news_domain[k].detection_recall), pct(c.news_domain[k].false_alarm_rate)])) +
+        `<h3>More text helps</h3>` + table(["Training words","Detected","False alarms"], c.learning_curve.map(v =>
+          [v.running_words.toLocaleString(), pct(v.context.detection_recall), pct(v.context.false_alarm_rate)])) +
+        `<p>The smaller model in this browser demo detects ${pct(c.demo_model.detection_recall)} with ${pct(c.demo_model.false_alarm_rate)} false alarms.</p></div>`;
+    }
     if (s) {
       const names = {length_contrast: "Length-contrast (ours)", edit_distance_1: "Edit distance 1 (baseline)"};
       html += `<div class="card"><h2>1. Spelling: synthetic length errors</h2>
@@ -265,11 +343,12 @@ const VIEWS = {
     main.innerHTML = head("Research", "Qorannoo", "Questions, method, limits and next steps.") +
       `<div class="card"><h3>Questions</h3><ol><li>How often do Afaan Oromoo words differ only in vowel length or consonant doubling?</li>
       <li>Does restricting suggestions to length variants reduce false alarms compared with edit distance?</li>
+      <li>How much do the neighbouring words add to word counts?</li>
       <li>How well do simple models classify Afaan Oromoo news and separate it from related languages?</li></ol>
       <h3>Method</h3><p>Articles are split by document before any experiment, settings are chosen on a development split, and the test split is used for reporting.</p>
       <h3>Limitations</h3><ul><li>One encyclopedic source; no dialect information.</li><li>Spelling errors in the evaluation are synthetic.</li>
-      <li>No context: two real words cannot be told apart.</li><li>Lists of abbreviations and function words are drafts awaiting review.</li></ul>
-      <h3>Future research (not built)</h3><p>Morphology, lemmatization, part-of-speech tagging, named entity recognition, context-aware correction and parallel Oromo–English data.</p>
+      <li>The context model sees only one word on each side.</li><li>The translation check cannot judge meaning.</li><li>Lists of abbreviations and function words are drafts awaiting review.</li></ul>
+      <h3>Future research (not built)</h3><p>Morphology, lemmatization, part-of-speech tagging, named entity recognition, longer-range context models and parallel Oromo–English data.</p>
       <h3>Related work</h3><p>Afaan Oromo spell checkers, stemmers and tokenizers existed before this project.
       <a href="${REPO}/blob/main/docs/research_report.md">Read the report and references</a>.</p></div>`;
     main.onclick = null;
