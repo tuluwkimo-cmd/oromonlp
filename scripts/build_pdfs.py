@@ -120,7 +120,7 @@ footer{{position:absolute;bottom:0;width:100%;background:#0f4c5c;color:#fff;padd
 <section><h2>Tools built on it</h2><p>Spelling helper · practice quiz for students · translation checklist · tokenizer, cleaner and analyzer. No server: text stays on the device.</p></section>
 <section><h2>News topics (macro F1)</h2>{topic}<p>MasakhaNEWS Oromo, {p['sizes']['test']} test articles, five topics.</p></section>
 <section><h2>Language identification</h2><table><tr><th>Characters</th><th>Naive Bayes</th><th>Logistic reg.</th></tr>{lang}</table><p>Afaan Oromoo, Somali, Amharic, English.</p></section>
-<section><h2>Demo</h2><p>The example has one deliberate mistake, <b>barnota</b> for <b>barnoota</b>:</p><p style="background:#f7f6f2;border-radius:3mm;padding:5mm">Barattoonni mana barumsaa keenyaa har'a <span style="background:#ffd9d4;border-bottom:4px solid #b3261e">barnota</span> isaanii eegalan.</p></section>
+<section><h2>Demo</h2><p>Two deliberate mistakes, the second spelling another real word:</p><p style="background:#f7f6f2;border-radius:3mm;padding:5mm">Barattoonni mana barumsaa keenyaa har'a <span style="background:#ffd9d4;border-bottom:4px solid #b3261e">barnota</span> isaanii eegalan.<br><span style="background:#ffd9d4;border-bottom:4px solid #b3261e">Lafaa</span> irratti bishaan baay&#39;een jira.</p></section>
 <section><h2>Limits and next steps</h2><ul><li>Errors are synthetic; speaker review is pending</li><li>One encyclopedic source; one word of context each side</li><li>Next: real learner errors, a classroom trial, morphology</li></ul></section>
 </main>
 <footer>Demo: tuluwkimo-cmd.github.io/oromonlp · Code and report: github.com/tuluwkimo-cmd/oromonlp</footer>"""

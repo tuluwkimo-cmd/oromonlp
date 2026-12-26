@@ -11,6 +11,9 @@ const typed = {};
 
 const DEMO_TEXT = "Barattoonni mana barumsaa keenyaa har\u2019a barnota isaanii eegalan.\nDr. Caalaan bara 2015 A.L.I keessa barattoota kutaa 12ffaa barsiise.";
 
+// Two deliberate mistakes: barnota, and lafaa (a real word) where lafa belongs.
+const SPELL_TEXT = "Barattoonni mana barumsaa keenyaa har\u2019a barnota isaanii eegalan.\nLafaa irratti bishaan baay\u2019een jira.";
+
 async function getJSON(path) {
   const r = await fetch(path);
   if (!r.ok) throw new Error("Could not load " + path);
@@ -86,7 +89,7 @@ function tool(main, id, run) {
     const b = ev.target.closest("button");
     if (!b) return;
     if (b.hasAttribute("data-run")) go();
-    if (b.hasAttribute("data-demo")) { area.value = DEMO_TEXT; go(); }
+    if (b.hasAttribute("data-demo")) { area.value = id === "in-sp" ? SPELL_TEXT : DEMO_TEXT; go(); }
     if (b.hasAttribute("data-wiki") && corpus) {
       const long = corpus.records.filter(r => r.words > 150);
       const r = long[Math.floor(Math.random() * long.length)];
@@ -175,7 +178,7 @@ const VIEWS = {
       `<p class="note">These are suggestions from word pairs in Wikipedia, not grammar rules, and speaker review is in progress.
       The checker looks only at long vowels and doubled consonants, using one word on each side.</p>` +
       inputBox("in-sp", opt("twins", "Also highlight words that have a longer or shorter twin")) +
-      `<p>The example text contains one deliberate mistake: <b>barnota</b> for <b>barnoota</b>.</p><div id="out"></div>`;
+      `<p>The example has two deliberate mistakes: <b>barnota</b> for <b>barnoota</b>, and <b>lafaa</b> (a real word) where <b>lafa</b> belongs.</p><div id="out"></div>`;
     tool(main, "in-sp", (text, out) => {
       const r = call("spelling", text);
       const marked = r.segments.map((s, i) => s.status === "likely_error" || (s.status === "both_forms" && $("#twins").checked)
