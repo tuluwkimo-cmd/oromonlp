@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: "If you use OromoNLP, please cite it as below."
+title: "OromoNLP: An Open-Source Natural Language Processing Toolkit for Afaan Oromo"
+authors:
+  - family-names: Kimo
+    given-names: Tulu Wario
+version: 0.1.0
+date-released: 2026-12-26
+license: MIT
+repository-code: "https://github.com/tuluwkimo-cmd/oromonlp"
