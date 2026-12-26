@@ -1,0 +1,7 @@
+site/
+__pycache__/
+*.egg-info/
+.pytest_cache/
+*.log
+data/external/masakhanews/
+deliverables/
