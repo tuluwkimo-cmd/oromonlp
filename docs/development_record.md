@@ -17,6 +17,9 @@
 | Check for capitals inside words missed a final capital (`barumsaA`) | Fixed the pattern; found by a test |
 | 22 duplicate article texts could leak between splits | Added deduplication and a test, then reran experiments |
 | Highlighting every "twin" word made the spelling view unreadable | Made those highlights optional |
+| Word counts missed most errors that form another real word | Added a neighbouring-word model and measured it |
+| Quiz sentences carried spelling slips such as `kessatti` | Skip sentences containing doubtful words |
+| The full word-pair model was too large for a web page | Measured a compact version before using it |
 
 ## Contributions of other people
 Wikipedia contributors wrote the corpus. MasakhaNEWS was built by the Masakhane community.

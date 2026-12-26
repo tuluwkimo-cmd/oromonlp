@@ -10,23 +10,23 @@ Open-source natural language processing tools and measured experiments for **Afa
 
 | Tool | What you get |
 |---|---|
-| Text processor | Documented normalization that keeps hudhaa (`'`), punctuation and spelling |
-| Tokenizer | Sentences and words, aware of hudhaa, titles, initials, decimals and ordinals |
-| Analyzer | Counts, frequencies, distributions and two-text comparison |
-| Length-contrast helper | Flags likely mistakes in long vowels and doubled consonants |
+| Spelling helper | Finds long-vowel and double-consonant mistakes by reading the neighbouring words |
+| Practice quiz | Real sentences for practising long and double letters |
+| Translation check | Surface problems in an English to Afaan Oromoo translation |
+| Processor, tokenizer, analyzer | Cleaning that keeps hudhaa, sentences and words, text statistics |
 | Language ID | Afaan Oromoo, Somali, Amharic or English |
 
 ## Main results
 
 | Experiment | Result |
 |---|---|
-| Synthetic length errors (3,998 words) | 63.9% detected with 5.4% false alarms; edit-distance baseline: 64.4% with 12.4% |
-| Errors that form another attested word | 30.2%, which word lists cannot settle |
-| News topics, MasakhaNEWS test set (325) | 89.8% accuracy, macro F1 0.836 (character n-gram logistic regression) |
-| Language ID, 20-character snippets | 97.0% accuracy (Naive Bayes, four languages) |
-| Words containing hudhaa | 5.1% of 601,675 words |
+| Length errors, neighbouring words (5,998 cases) | 76.9% detected, 4.6% false alarms; word counts alone: 64.4% and 5.6% |
+| Errors that form another real word | 78.2% detected, against 32.6% with word counts |
+| Same model on news text it never saw | 71.6% detected, 4.8% false alarms |
+| News topics, MasakhaNEWS test set (325) | 89.8% accuracy, macro F1 0.836 |
+| Language ID, 20-character snippets | 97.0% accuracy |
 
-The spelling errors are **synthetic**, and speaker review of the suggestions is not yet complete. See [limitations](docs/limitations.md).
+The spelling errors are **synthetic**, and speaker review is not yet complete. See [limitations](docs/limitations.md).
 
 ## Install and reproduce
 

@@ -6,6 +6,9 @@ Open the demo, wait for "Ready", choose a tool, type or paste text, and press **
 
 In **Spelling**, red marks a likely mistake; tick the box to also see words that have a longer or shorter twin. Select a word to see counts.
 
+In **Practice**, choose the form that completes each sentence. In **Translation check**, paste the English text and the
+translation. Neither replaces a teacher or a translator.
+
 ## Command line
 ```bash
 pip install -e .

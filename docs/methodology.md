@@ -26,6 +26,15 @@ These are engineering rules awaiting review by fluent speakers.
 3. Flag a word seen at most 5 times when a word in the same group is seen at least twice and at least as often.
 Thresholds were chosen on the development articles from a small grid. The chosen values lie at the edge of that grid.
 
+## Context rule
+Each length variant is scored as log P(form | previous word) + log P(next word | form), using a bigram model with Dirichlet smoothing
+(mu = 1000). Another form is suggested when it beats the written word by more than a margin of 2. Both settings were chosen on
+development articles. The browser uses a compact model that drops rare words and word pairs.
+
+## Practice quiz
+Word groups are forms seen at least 40 times, no rarer than a quarter of the commonest form. Sentences with a word seen under three
+times, or with a length twin ten times commoner, are skipped.
+
 ## Splits
 Corpus experiments split by article using a hash of the article id (about 80/10/10; 70/15/15 for language ID).
 Topic classification uses the published MasakhaNEWS splits; no text or URL is shared between them.

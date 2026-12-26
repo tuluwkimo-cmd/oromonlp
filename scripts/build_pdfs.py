@@ -86,8 +86,14 @@ def poster():
     topic = bars([(names[k], m["macro_f1"], f'{m["macro_f1"]:.3f}', "#0f4c5c") for k, m in p["models"].items()], 1)
     alarms = bars([("Length contrast", ours["false_alarm_rate"], pct(ours["false_alarm_rate"]), "#0f4c5c"),
                    ("Edit distance", base["false_alarm_rate"], pct(base["false_alarm_rate"]), "#9aa5a9")], .14)
-    found = bars([("Length contrast", ours["detection_recall"], pct(ours["detection_recall"]), "#0f4c5c"),
-                  ("Edit distance", base["detection_recall"], pct(base["detection_recall"]), "#9aa5a9")], 1)
+    c = R["context"]
+    cf, cc = c["systems"]["frequency"], c["systems"]["context"]
+    found = bars([("Neighbouring words", cc["all"]["detection_recall"], pct(cc["all"]["detection_recall"]), "#0f4c5c"),
+                  ("Word counts", cf["all"]["detection_recall"], pct(cf["all"]["detection_recall"]), "#9aa5a9")], 1)
+    quiet = bars([("Neighbouring words", cc["all"]["false_alarm_rate"], pct(cc["all"]["false_alarm_rate"]), "#0f4c5c"),
+                  ("Word counts", cf["all"]["false_alarm_rate"], pct(cf["all"]["false_alarm_rate"]), "#9aa5a9")], .14)
+    real = bars([("Neighbouring words", cc["real_word_errors"]["detection_recall"], pct(cc["real_word_errors"]["detection_recall"]), "#0f4c5c"),
+                 ("Word counts", cf["real_word_errors"]["detection_recall"], pct(cf["real_word_errors"]["detection_recall"]), "#9aa5a9")], 1)
     lang = "".join(f"<tr><td>{n}</td><td>{pct(v['naive_bayes']['accuracy'])}</td><td>{pct(v['logistic_regression']['accuracy'])}</td></tr>"
                    for n, v in l["by_snippet_length"].items())
     return f"""<!doctype html><meta charset="utf-8"><style>
@@ -102,19 +108,20 @@ footer{{position:absolute;bottom:0;width:100%;background:#0f4c5c;color:#fff;padd
 <header>{logo}<div><h1>OromoNLP</h1><p>An open-source natural language processing toolkit for Afaan Oromoo</p><p>Tulu Wario Kimo</p></div></header>
 <main>
 <section><h2>Problem</h2><p>In Qubee, letter length changes meaning: <b>lafa</b> (earth), <b>laafaa</b> (soft). Tools built for English know nothing about this, and may split the apostrophe (hudhaa) as punctuation.</p>
-<p><b>Question:</b> if spelling suggestions are restricted to words that differ only in letter length, do false alarms fall?</p></section>
+<p><b>Question:</b> can a light tool catch length mistakes, including those that spell another real word?</p></section>
 <section><h2>Data</h2><p><span class="big">{t['words']:,}</span><br>words in {t['documents']:,} Afaan Oromoo Wikipedia articles (CC BY-SA 4.0), each traceable to its source.</p>
 <p>{t['words_with_hudhaa_percent']}% of words contain hudhaa.</p></section>
-<section><h2>Method</h2><ul><li>Group words by skeleton: <b>laafaa → lafa</b></li><li>Flag a rare word whose length twin is well attested</li>
-<li>Split by article: train, development, test</li><li>Baseline: edit distance 1 with the same decision rule</li></ul></section>
-<section><h2>Toolkit</h2><p>Normalization · sentence and word tokenization · text statistics · length-contrast helper · language identification. No dependencies; runs in the browser, so text stays on the device.</p></section>
-<section><h2>Spelling: false alarms</h2>{alarms}<p>Lower is better.</p><h2 style="margin-top:6mm">Errors detected</h2>{found}
-<p>{ours['cases']:,} <b>synthetic</b> errors in held-out articles.</p></section>
-<section><h2>Finding</h2><p><span class="big">{s['percent_of_injected_errors_that_are_attested_words']:.1f}%</span><br>of length errors form another attested word. Word lists cannot settle these; context is needed.</p></section>
+<section><h2>Method</h2><ul><li>Group words that differ only in length: <b>laafaa → lafa</b></li>
+<li>Score each form with the word before and after it</li><li>Split by article: train, development, test</li>
+<li>Compare with word counts alone and with edit distance</li></ul></section>
+<section><h2>Main result: errors detected</h2>{found}<h2 style="margin-top:6mm">False alarms (lower is better)</h2>{quiet}
+<p>{c['cases']:,} <b>synthetic</b> errors in held-out articles. On unseen news text: {pct(c['news_domain']['context']['detection_recall'])} detected, {pct(c['news_domain']['context']['false_alarm_rate'])} false alarms.</p></section>
+<section><h2>Mistakes that spell another real word</h2>{real}<p>A dictionary accepts these. The neighbours show they do not fit.</p></section>
+<section><h2>Tools built on it</h2><p>Spelling helper · practice quiz for students · translation checklist · tokenizer, cleaner and analyzer. No server: text stays on the device.</p></section>
 <section><h2>News topics (macro F1)</h2>{topic}<p>MasakhaNEWS Oromo, {p['sizes']['test']} test articles, five topics.</p></section>
 <section><h2>Language identification</h2><table><tr><th>Characters</th><th>Naive Bayes</th><th>Logistic reg.</th></tr>{lang}</table><p>Afaan Oromoo, Somali, Amharic, English.</p></section>
 <section><h2>Demo</h2><p>The example has one deliberate mistake, <b>barnota</b> for <b>barnoota</b>:</p><p style="background:#f7f6f2;border-radius:3mm;padding:5mm">Barattoonni mana barumsaa keenyaa har'a <span style="background:#ffd9d4;border-bottom:4px solid #b3261e">barnota</span> isaanii eegalan.</p></section>
-<section><h2>Limits and next steps</h2><ul><li>Errors are synthetic; speaker review is pending</li><li>One encyclopedic source; no context</li><li>Next: learner errors, context-aware correction, morphology</li></ul></section>
+<section><h2>Limits and next steps</h2><ul><li>Errors are synthetic; speaker review is pending</li><li>One encyclopedic source; one word of context each side</li><li>Next: real learner errors, a classroom trial, morphology</li></ul></section>
 </main>
 <footer>Demo: tuluwkimo-cmd.github.io/oromonlp · Code and report: github.com/tuluwkimo-cmd/oromonlp</footer>"""
 
