@@ -1,0 +1,9 @@
+{
+  "collected_on": "2026-12-26",
+  "kept": 1772,
+  "excluded": {
+    "too_short": 519,
+    "not_oromo": 116,
+    "duplicate_text": 22
+  }
+}
