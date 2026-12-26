@@ -1,0 +1,13 @@
+{
+  "documents": 1772,
+  "tokens": 740809,
+  "words": 601675,
+  "unique_words": 81101,
+  "sentences": 52775,
+  "words_with_hudhaa": 30699,
+  "words_with_hudhaa_percent": 5.1,
+  "unique_words_with_hudhaa": 4010,
+  "regex_w_plus_breaks": "every word with hudhaa is split into pieces by the pattern \\w+",
+  "whitespace_chunks": 612342,
+  "whitespace_split_punctuation_attached_percent": 16.34
+}

@@ -1,0 +1,475 @@
+{
+  "dataset": "MasakhaNEWS (orm)",
+  "license": "CC BY-NC 4.0",
+  "sizes": {
+    "train": 1128,
+    "dev": 162,
+    "test": 325
+  },
+  "class_counts": {
+    "train": {
+      "technology": 50,
+      "sports": 280,
+      "politics": 350,
+      "health": 338,
+      "entertainment": 110
+    },
+    "dev": {
+      "technology": 7,
+      "politics": 50,
+      "sports": 40,
+      "health": 49,
+      "entertainment": 16
+    },
+    "test": {
+      "entertainment": 32,
+      "health": 97,
+      "politics": 100,
+      "sports": 81,
+      "technology": 15
+    }
+  },
+  "leakage_check": {
+    "dev_rows_with_a_text_also_in_train": 0,
+    "dev_rows_with_a_url_also_in_train": 0,
+    "test_rows_with_a_text_also_in_train": 0,
+    "test_rows_with_a_url_also_in_train": 0
+  },
+  "models": {
+    "majority_class": {
+      "accuracy": 0.3076923076923077,
+      "macro_precision": 0.06153846153846154,
+      "macro_recall": 0.2,
+      "macro_f1": 0.09411764705882353,
+      "labels": [
+        "entertainment",
+        "health",
+        "politics",
+        "sports",
+        "technology"
+      ],
+      "per_class": {
+        "entertainment": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 32
+        },
+        "health": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 97
+        },
+        "politics": {
+          "precision": 0.3076923076923077,
+          "recall": 1.0,
+          "f1": 0.47058823529411764,
+          "support": 100
+        },
+        "sports": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 81
+        },
+        "technology": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 15
+        }
+      },
+      "confusion_matrix": [
+        [
+          0,
+          0,
+          32,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          97,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          100,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          81,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          15,
+          0,
+          0
+        ]
+      ],
+      "dev_macro_f1": null,
+      "accuracy_95_ci": [
+        0.2585,
+        0.3569
+      ]
+    },
+    "naive_bayes_words": {
+      "accuracy": 0.8646153846153846,
+      "macro_precision": 0.8642484154308738,
+      "macro_recall": 0.7677145220822197,
+      "macro_f1": 0.7962518037518038,
+      "labels": [
+        "entertainment",
+        "health",
+        "politics",
+        "sports",
+        "technology"
+      ],
+      "per_class": {
+        "entertainment": {
+          "precision": 0.6451612903225806,
+          "recall": 0.625,
+          "f1": 0.634920634920635,
+          "support": 32
+        },
+        "health": {
+          "precision": 0.8415841584158416,
+          "recall": 0.8762886597938144,
+          "f1": 0.8585858585858587,
+          "support": 97
+        },
+        "politics": {
+          "precision": 0.8598130841121495,
+          "recall": 0.92,
+          "f1": 0.888888888888889,
+          "support": 100
+        },
+        "sports": {
+          "precision": 0.9746835443037974,
+          "recall": 0.9506172839506173,
+          "f1": 0.9625,
+          "support": 81
+        },
+        "technology": {
+          "precision": 1.0,
+          "recall": 0.4666666666666667,
+          "f1": 0.6363636363636364,
+          "support": 15
+        }
+      },
+      "confusion_matrix": [
+        [
+          20,
+          9,
+          3,
+          0,
+          0
+        ],
+        [
+          4,
+          85,
+          8,
+          0,
+          0
+        ],
+        [
+          5,
+          1,
+          92,
+          2,
+          0
+        ],
+        [
+          1,
+          2,
+          1,
+          77,
+          0
+        ],
+        [
+          1,
+          4,
+          3,
+          0,
+          7
+        ]
+      ],
+      "dev_macro_f1": 0.7497,
+      "accuracy_95_ci": [
+        0.8277,
+        0.9015
+      ]
+    },
+    "logistic_regression_word_tfidf": {
+      "accuracy": 0.8553846153846154,
+      "macro_precision": 0.8938823590060831,
+      "macro_recall": 0.6760762695685376,
+      "macro_f1": 0.6999970139265324,
+      "labels": [
+        "entertainment",
+        "health",
+        "politics",
+        "sports",
+        "technology"
+      ],
+      "per_class": {
+        "entertainment": {
+          "precision": 0.8666666666666667,
+          "recall": 0.40625,
+          "f1": 0.5531914893617021,
+          "support": 32
+        },
+        "health": {
+          "precision": 0.8490566037735849,
+          "recall": 0.9278350515463918,
+          "f1": 0.8866995073891626,
+          "support": 97
+        },
+        "politics": {
+          "precision": 0.7786885245901639,
+          "recall": 0.95,
+          "f1": 0.8558558558558559,
+          "support": 100
+        },
+        "sports": {
+          "precision": 0.975,
+          "recall": 0.9629629629629629,
+          "f1": 0.9689440993788819,
+          "support": 81
+        },
+        "technology": {
+          "precision": 1.0,
+          "recall": 0.13333333333333333,
+          "f1": 0.23529411764705882,
+          "support": 15
+        }
+      },
+      "confusion_matrix": [
+        [
+          13,
+          7,
+          12,
+          0,
+          0
+        ],
+        [
+          1,
+          90,
+          6,
+          0,
+          0
+        ],
+        [
+          1,
+          2,
+          95,
+          2,
+          0
+        ],
+        [
+          0,
+          2,
+          1,
+          78,
+          0
+        ],
+        [
+          0,
+          5,
+          8,
+          0,
+          2
+        ]
+      ],
+      "dev_macro_f1": 0.7206,
+      "accuracy_95_ci": [
+        0.8154,
+        0.8923
+      ]
+    },
+    "logistic_regression_char_tfidf": {
+      "accuracy": 0.8984615384615384,
+      "macro_precision": 0.9188917390889255,
+      "macro_recall": 0.7971597301769122,
+      "macro_f1": 0.8363182142246789,
+      "labels": [
+        "entertainment",
+        "health",
+        "politics",
+        "sports",
+        "technology"
+      ],
+      "per_class": {
+        "entertainment": {
+          "precision": 0.8888888888888888,
+          "recall": 0.5,
+          "f1": 0.64,
+          "support": 32
+        },
+        "health": {
+          "precision": 0.8921568627450981,
+          "recall": 0.9381443298969072,
+          "f1": 0.914572864321608,
+          "support": 97
+        },
+        "politics": {
+          "precision": 0.8495575221238938,
+          "recall": 0.96,
+          "f1": 0.9014084507042253,
+          "support": 100
+        },
+        "sports": {
+          "precision": 0.963855421686747,
+          "recall": 0.9876543209876543,
+          "f1": 0.975609756097561,
+          "support": 81
+        },
+        "technology": {
+          "precision": 1.0,
+          "recall": 0.6,
+          "f1": 0.7499999999999999,
+          "support": 15
+        }
+      },
+      "confusion_matrix": [
+        [
+          16,
+          6,
+          9,
+          1,
+          0
+        ],
+        [
+          1,
+          91,
+          5,
+          0,
+          0
+        ],
+        [
+          1,
+          1,
+          96,
+          2,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          80,
+          0
+        ],
+        [
+          0,
+          3,
+          3,
+          0,
+          9
+        ]
+      ],
+      "dev_macro_f1": 0.8451,
+      "accuracy_95_ci": [
+        0.8615,
+        0.9292
+      ]
+    },
+    "linear_svm_word_and_char_tfidf": {
+      "accuracy": 0.8892307692307693,
+      "macro_precision": 0.9140661034944376,
+      "macro_recall": 0.7797026855033728,
+      "macro_f1": 0.8207408236783758,
+      "labels": [
+        "entertainment",
+        "health",
+        "politics",
+        "sports",
+        "technology"
+      ],
+      "per_class": {
+        "entertainment": {
+          "precision": 0.8888888888888888,
+          "recall": 0.5,
+          "f1": 0.64,
+          "support": 32
+        },
+        "health": {
+          "precision": 0.89,
+          "recall": 0.9175257731958762,
+          "f1": 0.9035532994923858,
+          "support": 97
+        },
+        "politics": {
+          "precision": 0.8275862068965517,
+          "recall": 0.96,
+          "f1": 0.888888888888889,
+          "support": 100
+        },
+        "sports": {
+          "precision": 0.963855421686747,
+          "recall": 0.9876543209876543,
+          "f1": 0.975609756097561,
+          "support": 81
+        },
+        "technology": {
+          "precision": 1.0,
+          "recall": 0.5333333333333333,
+          "f1": 0.6956521739130436,
+          "support": 15
+        }
+      },
+      "confusion_matrix": [
+        [
+          16,
+          5,
+          11,
+          0,
+          0
+        ],
+        [
+          2,
+          89,
+          6,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          96,
+          3,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          80,
+          0
+        ],
+        [
+          0,
+          4,
+          3,
+          0,
+          8
+        ]
+      ],
+      "dev_macro_f1": 0.8529,
+      "accuracy_95_ci": [
+        0.8523,
+        0.9231
+      ]
+    }
+  }
+}
