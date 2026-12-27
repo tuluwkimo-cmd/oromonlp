@@ -6,7 +6,7 @@
 - **The quiz has not been tried with students**, and its answers are what Wikipedia writers used.
 - **The word list contains mistakes**, because Wikipedia does.
 - **Final vowel length is often grammatical** (case endings), so some "twins" are correct forms of one word.
-- **Speaker review is pending.** Until `experiments/results/human_review.json` exists, no linguistic accuracy is claimed.
+- **Speaker review answers are not recorded.** Two Afaan Oromoo speakers have reviewed the project, but until `experiments/results/human_review.json` exists, no linguistic accuracy is claimed.
 - **Tokenizer accuracy is not measured** for the same reason.
 - **Language ID knows four languages**; any other input is forced into one of them.
 - **Topic data is small and imbalanced** (15 technology articles in the test set).
