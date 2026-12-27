@@ -26,7 +26,7 @@ Open-source natural language processing tools and measured experiments for **Afa
 | News topics, MasakhaNEWS test set (325) | 89.8% accuracy, macro F1 0.836 |
 | Language ID, 20-character snippets | 97.0% accuracy |
 
-The spelling errors are **synthetic**, and speaker review is not yet complete. See [limitations](docs/limitations.md).
+The spelling errors are **synthetic**. Two Afaan Oromoo speakers have reviewed the project; their row-by-row answers are not recorded in this repository, so the figures above are not speaker-verified accuracy. See [limitations](docs/limitations.md).
 
 ## Install and reproduce
 
